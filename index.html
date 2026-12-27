@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>계절 실험실</title>
+<meta name="description" content="초등 6학년 과학 「계절의 변화」를 차시별 3D 실험으로 배우는 웹앱">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/home.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header class="hero">
+  <div class="scene"><canvas id="hero" aria-hidden="true"></canvas></div>
+  <div class="words">
+    <h1>계절 실험실</h1>
+    <p>지구의 자전축을 기울이고, 그림자를 재고, 한옥 처마 밑으로 드는 햇빛을 따라가며 계절이 바뀌는 까닭을 찾아요.</p>
+    <a class="start" href="lessons/story.html">1차시부터 시작하기</a>
+  </div>
+  <div class="year" role="group" aria-label="계절 고르기" id="year"></div>
+</header>
+
+<main>
+  <section aria-labelledby="t-lessons">
+    <h2 id="t-lessons">차시별 실험</h2>
+    <ol class="lessons" id="lessons"></ol>
+  </section>
+
+  <section class="guide" aria-labelledby="t-guide">
+    <h2 id="t-guide">선생님께</h2>
+    <dl>
+      <dt>누가 쓰나요</dt>
+      <dd>초등학교 6학년 과학 「계절의 변화」 단원을 배우는 학생과 가르치는 선생님이 씁니다. 가입이나 설치 없이 주소만 열면 됩니다.</dd>
+      <dt>수업에서 쓰는 방법</dt>
+      <dd>차시마다 예상, 실험, 기록, 정리의 순서로 이어집니다. 학생이 태블릿으로 직접 재고 기록하게 하거나, 큰 화면에 띄워 함께 예상한 뒤 실험해 보세요. 실제 측정 활동을 먼저 하고 흐린 날이나 다른 계절의 값을 이곳에서 보충하는 방법도 좋습니다.</dd>
+      <dt>학생의 기록</dt>
+      <dd>학생이 고르고 적은 내용은 쓰고 있는 탭에만 남으며 서버로 보내지 않습니다. 탭을 닫으면 지워지므로 남길 기록은 화면을 저장하게 해 주세요.</dd>
+      <dt>값의 기준</dt>
+      <dd>북위 37도에서 자전축 기울기 23.5도로 계산한 값입니다. 태양이 남중하는 때를 낮 12시로 맞추었고, 대기의 굴절은 넣지 않았습니다. 기온과 발전량은 맑은 날을 가정한 계산값이므로 실제로 잰 값과 다를 수 있습니다. 한옥의 치수와 빗줄기의 기울기도 예로 정한 값입니다.</dd>
+      <dt>느린 기기에서</dt>
+      <dd>기기의 성능에 맞춰 화질을 자동으로 고릅니다. 그래도 느리면 주소 끝에 <code>?q=0</code>을 붙여 여세요.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>지구 사진은 NASA Blue Marble과 Black Marble, 풀밭 사진은 Poly Haven의 공개 자료를 썼습니다. 3D 화면은 three.js로 그립니다.</p>
+</footer>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
