@@ -326,6 +326,19 @@ async def solar(p):
 
 async def home(p):
     yield "차시 아홉 묶음이 연결된다", await p.page.locator(".lessons a").count() == 9
+    page = p.page
+    scale = "Math.round(document.querySelector('canvas').width / document.querySelector('canvas').clientWidth * 10) / 10"
+    seen = []
+    for level in ("0", "1", "2"):
+        await page.click(f"[data-quality='{level}']")
+        await page.wait_for_function(f"document.documentElement.dataset.ready && document.querySelector('[data-quality=\"{level}\"]')?.ariaPressed === 'true'")
+        await p.open("lessons/story.html")
+        seen.append(await page.evaluate(scale))
+        await p.open("index.html")
+    yield f"고른 화질이 차시에도 쓰인다 {seen}", seen == [0.8, 1, 1.5]
+    await page.click("[data-quality='auto']")
+    await page.wait_for_function("document.querySelector('[data-quality=auto]')?.textContent.startsWith('자동(')")
+    yield "자동으로 되돌린다", await page.evaluate("localStorage.length") == 0
     yield "그림이 모두 뜬다", await p.page.evaluate("Promise.all([...document.images].map(i => (i.loading = 'eager', i.decode().then(() => true, () => false)))).then(a => a.every(Boolean))")
 
 

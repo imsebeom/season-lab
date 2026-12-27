@@ -26,7 +26,7 @@ export class GroundView {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.pixelRatio = Math.min(devicePixelRatio, Math.max(1.5, quality.pixelRatio));
+    this.pixelRatio = Math.max(quality.pixelRatio, Math.min(devicePixelRatio, 1.5));
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(22, 1, 0.1, 300);
@@ -194,6 +194,8 @@ export class GroundView {
   render() {
     if (!this.dirty || !this.size) return;
     this.dirty = false;
+    this.renderer.shadowMap.autoUpdate = false; // 두 칸이 그림자를 함께 쓴다
+    this.renderer.shadowMap.needsUpdate = true;
     const { h, plan, side } = this.size;
     const draw = (camera, x, width, color) => {
       this.renderer.setClearColor(color);

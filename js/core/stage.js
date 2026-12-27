@@ -12,7 +12,8 @@ export class Stage {
     this.renderer.toneMappingExposure = exposure;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.pixelRatio = Math.min(devicePixelRatio, quality.pixelRatio);
+    this.renderer.shadowMap.autoUpdate = false; // 꽃잎이나 비만 움직일 때는 그림자를 다시 그리지 않는다
+    this.pixelRatio = quality.pixelRatio;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 600);
     this.labels = [];
@@ -65,6 +66,7 @@ export class Stage {
 
   render() {
     if (!this.width || !(this.dirty || this.animated)) return;
+    this.renderer.shadowMap.needsUpdate = this.dirty;
     this.dirty = false;
     this.renderer.render(this.scene, this.camera);
     for (const { el, at } of this.labels) {

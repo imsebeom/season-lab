@@ -15,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overscroll-behavior: none; }
 body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -28,6 +28,8 @@ body {
   word-break: keep-all;
 }
 button, input, select { font: inherit; color: inherit; }
+button, .bar a { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.space, .ground { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
@@ -83,7 +85,7 @@ button { cursor: pointer; }
 .camera button:first-child { border-radius: 5px 0 0 5px; }
 .camera button:last-child { border-radius: 0 5px 5px 0; border-right-width: 1px; }
 .camera button[aria-pressed="true"] { background: #dbe6fb; color: var(--ink); font-weight: 700; }
-.note-scale { position: absolute; left: 14px; right: 14px; bottom: 8px; margin: 0; color: #a9bbdf; font-size: 13px; }
+.note-scale { position: absolute; left: 14px; right: calc(50% + 46px); bottom: 8px; margin: 0; color: #a9bbdf; font-size: 13px; }
 
 /* 측정판 칸의 방위. 판이 칸 가운데에 놓이므로 칸의 너비로 자리를 잡는다 */
 .plan { position: absolute; top: 0; bottom: 0; right: 0; width: var(--plan); pointer-events: none; }
@@ -222,7 +224,7 @@ button { cursor: pointer; }
 .graph .grid { stroke: var(--line); }
 .graph .cursor { stroke: var(--ink); stroke-dasharray: 4 4; }
 .graph .cursor-dot { fill: var(--sun); stroke: var(--ink); stroke-width: 2.5; }
-.note-scale.dark { width: fit-content; padding: 2px 9px; border-radius: 4px; background: #14264fc7; color: #fff; }
+.note-scale.dark { right: 14px; width: fit-content; padding: 2px 9px; border-radius: 4px; background: #14264fc7; color: #fff; }
 .page h3 { margin: 0 0 4px; font-size: 18px; }
 @media (max-width: 899px) {
   .bar { gap: 10px; }
@@ -288,3 +290,21 @@ button { cursor: pointer; }
   .choice [data-step] { padding: 4px 2px; font-size: 14px; line-height: 1.3; }
 }
 .again { min-height: 34px; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--paper); font-size: 14px; white-space: nowrap; }
+
+.old { grid-row: 1; margin: 0; padding: 18px 24px; background: var(--sun); font-weight: 700; }
+
+/* 손가락으로 누르는 기기: 단추와 손잡이를 키운다 */
+@media (pointer: coarse) {
+  .bar { padding-top: 5px; padding-bottom: 5px; }
+  .bar-home { display: grid; place-items: center; min-height: 44px; }
+  .camera button, .slide button, .plain, .choice button { min-height: 44px; }
+  .camera [data-zoom="in"], .camera [data-zoom="out"] { min-width: 46px; }
+  .ticks { height: 42px; }
+  .ticks > * { min-height: 42px; line-height: 38px; }
+  .season-slide { --thumb: 30px; }
+  .season-slide input { height: 36px; }
+  .season-slide input::-webkit-slider-thumb { margin-top: -11px; }
+  .slide input { height: 44px; appearance: none; -webkit-appearance: none; background: none; --thumb: 30px; }
+  .slide input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #9fb2d6; }
+  .slide input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -11px; border: 0; border-radius: 50%; background: var(--ink); }
+}

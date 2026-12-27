@@ -13,10 +13,16 @@ button { font: inherit; cursor: pointer; }
 .words p { margin: 10px 0 18px; font-size: clamp(16px, 1.5vw, 19px); font-weight: 500; }
 .start { display: inline-block; padding: 12px 26px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
 .start:hover { background: #22397a; }
-.year { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 24px; display: flex; border-radius: 7px; overflow: hidden; }
-.year button { min-height: 44px; padding: 6px 20px; border: 0; background: #ffffffdd; color: var(--ink); }
-.year button + button { border-left: 1px solid var(--line); }
-.year button[aria-pressed="true"] { background: var(--sun); font-weight: 700; }
+.bars { position: absolute; left: clamp(16px, 4vw, 56px); right: clamp(16px, 4vw, 56px); bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+.pick { display: flex; align-items: center; border-radius: 7px; overflow: hidden; background: #ffffffdd; }
+.pick > span { padding: 0 4px 0 16px; font-weight: 700; }
+.buttons { display: flex; }
+.pick button { min-height: 44px; padding: 6px 20px; border: 0; background: none; color: var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pick button + button { border-left: 1px solid var(--line); }
+.pick button[aria-pressed="true"] { background: var(--sun); font-weight: 700; }
+.quality button { padding: 6px 14px; }
+.quality button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.old { margin: 0; padding: 18px 24px; background: var(--sun); font-weight: 700; }
 
 main { max-width: 1240px; margin: 0 auto; padding: 56px 24px 20px; }
 h2 { margin: 0 0 22px; font: 400 38px/1.3 "Do Hyeon", sans-serif; }
@@ -37,8 +43,9 @@ footer { max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; color: var(
 
 @media (max-width: 720px) {
   .hero { height: 88dvh; }
-  .year { left: 16px; right: 16px; }
-  .year button { flex: 1; padding: 6px 4px; }
+  .pick { width: 100%; }
+  .buttons { flex: 1; }
+  .pick button { flex: 1 1 auto; padding: 6px 4px; }
   .lessons a { grid-template-columns: 128px minmax(0, 1fr); gap: 14px; }
   .lessons h3 { font-size: 18px; }
   .guide dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }

@@ -4,6 +4,7 @@ import { LESSONS, lessonUrl } from "./core/lessons.js";
 import { openScenes, run, SEASONS } from "./core/lab.js";
 import { h } from "./core/notebook.js";
 import { TILT } from "./core/astro.js";
+import { LEVEL_NAMES, savedLevel, saveLevel } from "./core/quality.js";
 
 document.querySelector("#lessons").append(
   ...LESSONS.map((l) =>
@@ -22,7 +23,16 @@ let target = null;
 const buttons = SEASONS.map((s) => h("button", { type: "button", onclick: () => { target = s.orbit; rest = 0; if (still) state.orbitDeg = s.orbit; update(); } }, s.name));
 document.querySelector("#year").append(...buttons);
 
-const view = openScenes((q) => new VillageView(document.querySelector("#hero"), q, { camera: "hero", orbit: false }));
+let quality;
+const view = openScenes((q) => new VillageView(document.querySelector("#hero"), (quality = q), { camera: "hero", orbit: false }));
+
+// 고른 화질은 이 기기에 남아 모든 차시에 쓰인다. 장면을 새로 만들어야 하므로 화면을 다시 연다
+const saved = savedLevel();
+document.querySelector("#quality").append(
+  ...[null, 0, 1, 2].map((v) =>
+    h("button", { type: "button", "data-quality": v ?? "auto", "aria-pressed": String(v === saved), onclick: () => { saveLevel(v); location.replace(location.pathname); } }, v === null ? (saved === null ? `자동(${quality.name})` : "자동") : LEVEL_NAMES[v]),
+  ),
+);
 
 function update() {
   view.setState(state);

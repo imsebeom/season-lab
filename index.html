@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/home.css">
+<script src="js/check.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
@@ -22,7 +23,10 @@
     <p>지구의 자전축을 기울이고, 그림자를 재고, 한옥 처마 밑으로 드는 햇빛을 따라가며 계절이 바뀌는 까닭을 찾아요.</p>
     <a class="start" href="lessons/story.html">1차시부터 시작하기</a>
   </div>
-  <div class="year" role="group" aria-label="계절 고르기" id="year"></div>
+  <div class="bars">
+    <div class="pick quality"><span id="t-quality">화질</span><div class="buttons" role="group" aria-labelledby="t-quality" id="quality"></div></div>
+    <div class="pick"><div class="buttons" role="group" aria-label="계절 고르기" id="year"></div></div>
+  </div>
 </header>
 
 <main>
@@ -42,8 +46,10 @@
       <dd>학생이 고르고 적은 내용은 쓰고 있는 탭에만 남으며 서버로 보내지 않습니다. 탭을 닫으면 지워지므로 남길 기록은 화면을 저장하게 해 주세요.</dd>
       <dt>값의 기준</dt>
       <dd>북위 37도에서 자전축 기울기 23.5도로 계산한 값입니다. 태양이 남중하는 때를 낮 12시로 맞추었고, 대기의 굴절은 넣지 않았습니다. 기온과 발전량은 맑은 날을 가정한 계산값이므로 실제로 잰 값과 다를 수 있습니다. 한옥의 치수와 빗줄기의 기울기도 예로 정한 값입니다.</dd>
-      <dt>느린 기기에서</dt>
-      <dd>기기의 성능에 맞춰 화질을 자동으로 고릅니다. 그래도 느리면 주소 끝에 <code>?q=0</code>을 붙여 여세요.</dd>
+      <dt>쓸 수 있는 기기</dt>
+      <dd>크롬북, 안드로이드 태블릿, 아이패드, 컴퓨터에서 됩니다. 크롬은 최신판으로, 아이패드는 iPadOS 16.4 이상으로 맞추어 주세요.</dd>
+      <dt>화면이 느릴 때</dt>
+      <dd>처음에는 기기의 성능에 맞춰 화질을 자동으로 고릅니다. 느리면 맨 위 그림 아래쪽의 「화질」에서 「가볍게」를 누르세요. 고른 화질은 그 기기에 남아 모든 차시에 쓰입니다.</dd>
     </dl>
   </section>
 </main>

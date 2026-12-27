@@ -21,7 +21,7 @@ export class SpaceView {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.pixelRatio = Math.min(devicePixelRatio, quality.pixelRatio);
+    this.pixelRatio = quality.pixelRatio;
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x050b1c);

@@ -147,20 +147,24 @@ export function seasonSlider({ name = "계절", onInput, onJump = onInput, actio
   };
 }
 
+let quality;
+
 /** 장면을 만들지 못하면 까닭을 화면에 알린다. */
 export function openScenes(make) {
   try {
     const probe = document.createElement("canvas").getContext("webgl2");
-    return make(pickQuality(probe?.getParameter(probe.MAX_TEXTURE_SIZE) ?? 2048));
+    quality = pickQuality(probe?.getParameter(probe.MAX_TEXTURE_SIZE) ?? 2048);
+    return make(quality);
   } catch (error) {
-    $(".space")?.replaceChildren(h("p", { class: "fail" }, "이 기기에서는 3D 장면을 열 수 없습니다. 크롬이나 엣지를 최신판으로 바꾸거나 다른 기기에서 열어 주세요."));
+    $(".space")?.replaceChildren(h("p", { class: "fail" }, "이 기기에서는 3D 장면을 열 수 없습니다. 브라우저를 최신판으로 바꾸거나 다른 기기에서 열어 주세요."));
     throw error;
   }
 }
 
 /** 화면 크기 변화와 매 프레임 그리기를 맡는다. */
 export function run({ views, update, tick = () => {}, watch = $(".lab") }) {
-  const governor = new FrameGovernor(() => views.forEach((v) => v.lowerResolution?.()));
+  // 「선명하게」를 직접 골랐으면 느려도 그대로 둔다
+  const governor = new FrameGovernor(() => quality.keep || views.forEach((v) => v.lowerResolution?.()));
   let last = performance.now();
   const frame = (now) => {
     const ms = now - last;
@@ -176,6 +180,8 @@ export function run({ views, update, tick = () => {}, watch = $(".lab") }) {
     update();
   };
   new ResizeObserver(resize).observe(watch);
+  // 태블릿은 다른 앱에 다녀오면 그래픽 장치를 거두어 가기도 한다. 돌려받으면 다시 그린다
+  for (const v of views) v.canvas.addEventListener("webglcontextrestored", () => requestAnimationFrame(resize));
   update();
   resize();
   requestAnimationFrame(frame);
