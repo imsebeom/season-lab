@@ -1,10 +1,10 @@
 /**
  * 빛줄기를 모눈에 비추는 장면. 각도에 따라 빛이 닿는 넓이와 한 칸의 밝기가 달라진다.
- * 같은 빛줄기를 손전등과 모눈판, 태양과 땅의 두 가지 모습으로 보여 준다.
+ * 같은 일을 손전등과 모눈판, 태양과 지구의 두 가지 모습으로 보여 준다.
  */
 import * as THREE from "three";
 import { Stage, Tube } from "./stage.js";
-import { grassTexture, makeSun } from "./nature.js";
+import { Globe } from "./globe.js";
 
 const rad = THREE.MathUtils.degToRad;
 export const BEAM = 1.5; // 빛줄기의 반지름. 모눈 한 칸은 0.5
@@ -20,14 +20,13 @@ export class BeamView extends Stage {
 
     this.axis = { value: new THREE.Vector3(0, 1, 0) };
     this.share = { value: 1 };
-    this.land = { value: 0 };
-    const grass = grassTexture(1, () => (this.dirty = true));
+    this.bench = new THREE.Group();
     const board = new THREE.Mesh(
       new THREE.PlaneGeometry(13, 8),
       new THREE.ShaderMaterial({
-        uniforms: { land: this.land, grass: { value: grass }, axis: this.axis, share: this.share, radius: { value: BEAM } },
+        uniforms: { axis: this.axis, share: this.share, radius: { value: BEAM } },
         vertexShader: `varying vec3 vP; void main() { vP = position.xzy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform vec3 axis; uniform float share, radius, land; uniform sampler2D grass; varying vec3 vP;
+        fragmentShader: `uniform vec3 axis; uniform float share, radius; varying vec3 vP;
           void main() {
             vec3 p = vec3(vP.x, 0.0, vP.z);
             float d = length(p - axis * dot(p, axis));
@@ -35,11 +34,8 @@ export class BeamView extends Stage {
             vec2 cell = abs(fract(vP.xz / 0.5 + 0.5) - 0.5) * 0.5;
             float line = 1.0 - smoothstep(0.010, 0.022, min(cell.x, cell.y));
             float glow = share * share; // 화면에서 보이는 밝기가 빛의 양에 비례하게 한다
-            vec3 paper = mix(vec3(0.075, 0.10, 0.19), vec3(1.0, 0.83, 0.42) * (0.03 + 1.02 * glow), lit);
-            vec3 soil = texture2D(grass, vP.xz * 0.22).rgb * vec3(1.05, 1.15, 0.8);
-            soil = mix(soil * 0.32, soil * 0.36 + (soil * 1.5 + vec3(0.30, 0.24, 0.07)) * glow, lit);
-            vec3 c = mix(paper, soil, land);
-            c = mix(c, lit > 0.5 ? c * 0.55 : mix(vec3(0.2, 0.27, 0.45), c * 1.9, land), line);
+            vec3 c = mix(vec3(0.075, 0.10, 0.19), vec3(1.0, 0.83, 0.42) * (0.03 + 1.02 * glow), lit);
+            c = mix(c, lit > 0.5 ? c * 0.55 : vec3(0.2, 0.27, 0.45), line);
             gl_FragColor = vec4(c, 1.0);
             #include <colorspace_fragment>
           }`,
@@ -48,15 +44,15 @@ export class BeamView extends Stage {
     board.rotation.x = -Math.PI / 2;
     const frame = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.3, 8.4), new THREE.MeshStandardMaterial({ color: 0x40507e, roughness: 0.6 }));
     frame.position.y = -0.17;
-    this.frame = frame;
-    this.scene.add(board, frame);
+    this.bench.add(board, frame);
+    this.scene.add(this.bench);
+    this.scene.background = new THREE.Color(0x0a1330);
     this.#addTorch();
-    this.#addSun();
-    this.setWorld(false);
     this.arc = new Tube(this.scene, 0xffffff, 0.035);
     this.base = new Tube(this.scene, 0xffffff, 0.022, 0.8);
     this.middle = new Tube(this.scene, 0xffffff, 0.018, 0.75);
     this.angle = this.addLabel(layer, "", "label-angle", () => this.anglePoint);
+    this.addLabel(layer, "우리나라", "", () => this.homePoint);
   }
 
   #addTorch() {
@@ -77,79 +73,61 @@ export class BeamView extends Stage {
     lens.rotation.x = Math.PI / 2;
     lens.position.y = AWAY + 0.05;
     const glow = new THREE.Mesh(
-      new THREE.CylinderGeometry(BEAM, BEAM, AWAY + 3, 48, 1, true).translate(0, (AWAY + 3) / 2 - 3, 0),
+      new THREE.CylinderGeometry(BEAM, BEAM, AWAY + 4.5, 48, 1, true).translate(0, (AWAY + 4.5) / 2 - 4.5, 0),
       new THREE.MeshBasicMaterial({ color: 0xffdf94, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)] }),
     );
     this.renderer.localClippingEnabled = true;
-    this.lamp = new THREE.Group();
-    this.lamp.add(...this.torch.children, lens);
-    this.glow = glow;
-    this.fade = fadeTexture();
-    this.torch.add(this.lamp, glow);
-    this.scene.add(this.torch);
+    this.torch.add(lens, glow);
+    this.bench.add(this.torch);
   }
 
-  /** 멀리 있는 태양에서 나란히 오는 햇빛 가운데 한 줄기 */
-  #addSun() {
-    this.sun = new THREE.Group();
-    const ball = makeSun(1.25);
-    ball.position.y = AWAY + 2.6;
-    this.sun.add(ball);
-    this.torch.add(this.sun);
-  }
-
-  /** land가 참이면 태양과 땅, 거짓이면 손전등과 모눈판으로 보여 준다. */
-  setWorld(land) {
-    this.world = land;
-    this.land.value = land ? 1 : 0;
-    this.sun.visible = land;
-    this.lamp.visible = !land;
-    this.scene.background = new THREE.Color(land ? 0x5f9fd4 : 0x0a1330);
-    this.frame.material.color.set(land ? 0x7a5a3a : 0x40507e);
-    this.glow.material.blending = land ? THREE.NormalBlending : THREE.AdditiveBlending;
-    this.glow.material.color.set(land ? 0xfff0b8 : 0xffdf94);
-    this.glow.material.opacity = land ? 0.42 : 0.13;
-    this.glow.material.alphaMap = land ? this.fade : null;
-    this.glow.material.needsUpdate = true;
-    if (this.width && !this.view.moved) this.resetView();
-    this.dirty = true;
+  /** 참이면 태양과 지구, 거짓이면 손전등과 모눈판으로 보여 준다. 이어서 setState를 부른다. */
+  setWorld(globe) {
+    if (globe === Boolean(this.world)) return;
+    this.world = globe;
+    if (globe && !this.globe) {
+      // 지구 사진은 처음 볼 때 내려받는다
+      this.globe = new Globe(this.quality, this.renderer.capabilities.getMaxAnisotropy(), () => (this.dirty = true));
+      this.scene.add(this.globe.group);
+    }
+    this.globe.group.visible = globe;
+    this.bench.visible = !globe;
+    // 멀리서 보므로 선을 굵게 한다
+    [this.arc.radius, this.base.radius, this.middle.radius] = globe ? [0.06, 0.04, 0.034] : [0.035, 0.022, 0.018];
+    this.scene.background.set(globe ? 0x050b1c : 0x0a1330);
+    Object.assign(this.view.orbit, globe ? { max: 90, floor: -Infinity } : { max: 42, floor: 0.5 });
+    this.resetView();
   }
 
   setState({ alt }) {
     const a = rad(alt);
-    const dir = new THREE.Vector3(-Math.cos(a), Math.sin(a), 0);
-    this.axis.value.copy(dir);
-    this.share.value = Math.sin(a);
-    this.torch.rotation.z = Math.PI / 2 - a;
-    const near = BEAM / Math.sin(a);
-    this.middle.set([new THREE.Vector3(0, 0.02, 0), dir.clone().multiplyScalar(AWAY)]);
-    this.base.set([new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(-Math.max(2.4, near), 0.02, 0)]);
-    this.arc.set(Array.from({ length: 21 }, (_, i) => new THREE.Vector3(-Math.cos((a * i) / 20), Math.sin((a * i) / 20), 0).multiplyScalar(1.9)));
-    this.anglePoint = new THREE.Vector3(-Math.cos(a / 2), Math.sin(a / 2), 0).multiplyScalar(2.6);
+    let at = new THREE.Vector3(0, 0.02, 0);
+    let up = new THREE.Vector3(0, 1, 0);
+    let level = new THREE.Vector3(-1, 0, 0);
+    if (this.world) ({ at, up, level } = this.globe.setNoon(alt));
+    else {
+      this.axis.value.set(-Math.cos(a), Math.sin(a), 0);
+      this.share.value = Math.sin(a);
+      this.torch.rotation.z = Math.PI / 2 - a;
+    }
+    // 땅에서 각도만큼 올라간 쪽으로 r만큼 떨어진 곳
+    const toward = (angle, r) => at.clone().addScaledVector(level, Math.cos(angle) * r).addScaledVector(up, Math.sin(angle) * r);
+    const k = this.world ? 0.95 : 1;
+    this.middle.set([at, toward(a, AWAY * k)]);
+    this.base.set([at, toward(0, Math.max(2.4, this.world ? 0 : BEAM / Math.sin(a)) * k)]);
+    this.arc.set(Array.from({ length: 21 }, (_, i) => toward((a * i) / 20, 1.9 * k)));
+    this.anglePoint = toward(a / 2, this.world ? 4.6 : 2.6);
+    this.homePoint = this.world ? toward(Math.PI * 0.7, 2.1) : null;
     this.angle.el.textContent = `${this.world ? "태양 고도 " : ""}${alt.toFixed(1)}°`;
     this.dirty = true;
   }
 
   fit(aspect) {
-    const v = rad(this.camera.fov) / 2;
-    // 태양은 손전등보다 높이 있어 위쪽을 더 넓게 담는다
-    const dist = Math.max((this.world ? 6.6 : 5.6) / Math.tan(v), 7.4 / (Math.tan(v) * aspect));
-    const target = new THREE.Vector3(-0.9, this.world ? 3.7 : 2.7, 0);
-    this.view.around(new THREE.Vector3(0.12, 0.62, 1).normalize().multiplyScalar(dist).add(target), target);
+    const t = Math.tan(rad(this.camera.fov) / 2);
+    const [high, wide] = this.world ? [5.4, 15] : [5.6, 7.4];
+    const dist = Math.max(high / t, wide / (t * aspect));
+    const target = this.world ? new THREE.Vector3(-11.6, 0.15, 0) : new THREE.Vector3(-0.9, 2.7, 0);
+    const from = this.world ? new THREE.Vector3(-0.55, 0.28, 1) : new THREE.Vector3(0.12, 0.62, 1);
+    this.view.around(from.normalize().multiplyScalar(dist).add(target), target);
   }
-}
-
-/** 위로 갈수록 옅어지는 햇빛. 빛줄기의 굵기가 태양의 크기로 보이지 않게 한다. */
-function fadeTexture() {
-  const c = document.createElement("canvas");
-  c.width = 4;
-  c.height = 256;
-  const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, "#000");
-  grad.addColorStop(0.5, "#aaa");
-  grad.addColorStop(1, "#fff");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 4, 256);
-  return new THREE.CanvasTexture(c);
 }

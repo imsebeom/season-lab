@@ -19,9 +19,18 @@ const slider = rangeField({ id: "alt", name: "빛의 각도", min: 20, max: 90, 
 
 const WORLD_NOTE = {
   torch: "손전등에서 나오는 빛의 양과 판까지의 거리는 늘 같아요.",
-  sun: "태양에서 오는 햇빛 가운데 한 줄기만 나타냈어요. 실제 태양은 훨씬 크고 멀리 있어요.",
+  sun: "햇빛은 태양을 향한 지구의 반쪽을 감싸요. 빛이 닿은 칸은 손전등으로 비출 때의 값이에요. 실제 태양은 훨씬 크고 멀리 있어요.",
 };
-const world = choiceField({ name: "보는 방식", options: [["torch", "손전등과 모눈판"], ["sun", "태양과 땅"]], value: "torch", attr: "world", wide: true, onPick: (v) => { state.world = v; view.setWorld(v === "sun"); update(); } });
+/** 지구에서는 우리나라의 남중 고도가 겨울과 여름 사이에서만 달라진다. */
+function pickWorld(v) {
+  state.world = v;
+  const [low, high] = v === "sun" ? [29.5, 76.5] : [20, 90];
+  Object.assign(slider.el.querySelector("input"), { min: low, max: high });
+  state.alt = Math.min(high, Math.max(low, state.alt));
+  view.setWorld(v === "sun");
+  update();
+}
+const world = choiceField({ name: "보는 방식", options: [["torch", "손전등과 모눈판"], ["sun", "태양과 지구"]], value: "torch", attr: "world", wide: true, onPick: pickWorld });
 const worldNote = h("p", { class: "note-scale dark" });
 
 const el = canvas();
@@ -80,7 +89,7 @@ const notebook = new Notebook(lab.notebook, [
     name: "실험",
     build: (n) => [
       h("h2", {}, "각도를 바꾸며 비추기"),
-      h("p", {}, "계절의 남중 고도에 맞춰 손전등을 기울이고 빛이 닿은 칸 수와 한 칸이 받는 빛을 기록해요. 각도 말고 다른 것은 모두 같아요. 보는 방식을 「태양과 땅」으로 바꾸면 같은 일을 땅에서 볼 수 있어요."),
+      h("p", {}, "계절의 남중 고도에 맞춰 손전등을 기울이고 빛이 닿은 칸 수와 한 칸이 받는 빛을 기록해요. 각도 말고 다른 것은 모두 같아요. 보는 방식을 「태양과 지구」로 바꾸면 같은 일을 지구에서 볼 수 있어요."),
       done() < 3
         ? button("지금 값 기록하기", () => {
             const s = at();
